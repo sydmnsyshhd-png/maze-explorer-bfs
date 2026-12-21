@@ -29,16 +29,6 @@ so BFS returns the shortest path.
 4. Track parent nodes for path reconstruction.
 5. Visualise the search in Pygame.
 
-## Team and module split
-
-| Member | Part | File |
-| --- | --- | --- |
-| احترام | BFS search | `GDF Maze Explorer/BFS/bfs.py` |
-| الاء | Maze generation | `GDF Maze Explorer/maze.py` |
-| محمود | Pygame interface | `GDF Maze Explorer/interface.py` |
-| مريم | Animation and evaluation | `GDF Maze Explorer/visualization.py` |
-| شهد | Integration, entry point and documentation | `GDF Maze Explorer/main.py` |
-
 ## How to run
 
 You need Python 3.8 or newer.
