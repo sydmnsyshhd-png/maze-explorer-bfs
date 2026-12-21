@@ -17,46 +17,75 @@ def get_default_maze():
     return grid, start, goal
 
 
-def generate_random_maze(rows=15, cols=15):
+def generate_random_maze(rows=15, cols=15, rng=None):
+    """Carve a random maze with a recursive backtracker (depth-first search).
+
+    The maze is built on a lattice of cells that sit on the odd coordinates,
+    so the cells and the walls between them never overlap: every cell starts
+    as a wall and the carve opens it. Each step walks to a cell two squares
+    away and opens the square in between, which is the doorway, so the whole
+    lattice ends up connected and every cell is reachable from every other.
+
+    The start is the first cell of the lattice and the goal is the last one,
+    so both are always open and there is always a path between them.
+
+    Returns (grid, start, goal), like the rest of the project expects.
+    """
+
     if rows < 1 or cols < 1:
         raise ValueError("Rows and columns must be positive")
 
-    grid = []
+    rng = rng or random
 
-    for row in range(rows):
-        current_row = []
+    cell_rows = list(range(1, rows, 2))
+    cell_cols = list(range(1, cols, 2))
 
-        for col in range(cols):
-            if random.random() < 0.28:
-                current_row.append(1)
-            else:
-                current_row.append(0)
+    # A grid thinner than three cells has no room for walls around a cell.
+    if not cell_rows or not cell_cols:
+        grid = [[0] * cols for _ in range(rows)]
+        return grid, (0, 0), (rows - 1, cols - 1)
 
-        grid.append(current_row)
+    grid = [[1] * cols for _ in range(rows)]
 
-    start = (0, 0)
-    goal = (rows - 1, cols - 1)
-
-    row = 0
-    col = 0
-
-    while row < rows - 1 or col < cols - 1:
-        grid[row][col] = 0
-
-        if row == rows - 1:
-            col += 1
-        elif col == cols - 1:
-            row += 1
-        elif random.choice([True, False]):
-            row += 1
-        else:
-            col += 1
-
+    start = (cell_rows[0], cell_cols[0])
     grid[start[0]][start[1]] = 0
-    grid[goal[0]][goal[1]] = 0
+
+    visited = {start}
+    stack = [start]
+
+    while stack:
+
+        row, col = stack[-1]
+
+        # The cells two squares away that have not been carved yet.
+        options = []
+
+        for dr, dc in ((-2, 0), (2, 0), (0, -2), (0, 2)):
+
+            neighbour = (row + dr, col + dc)
+
+            if (0 < neighbour[0] < rows
+                    and 0 < neighbour[1] < cols
+                    and neighbour not in visited):
+                options.append((neighbour, dr, dc))
+
+        # A dead end: back up and try the previous cell again.
+        if not options:
+            stack.pop()
+            continue
+
+        (next_row, next_col), dr, dc = rng.choice(options)
+
+        # Open the next cell and the doorway between the two.
+        grid[row + dr // 2][col + dc // 2] = 0
+        grid[next_row][next_col] = 0
+
+        visited.add((next_row, next_col))
+        stack.append((next_row, next_col))
+
+    goal = (cell_rows[-1], cell_cols[-1])
 
     return grid, start, goal
-
 
 def validate_maze(grid, start, goal):
     if not grid or not grid[0]:
@@ -148,4 +177,5 @@ if __name__ == "__main__":
         print(f"\nMaze size: {rows} x {cols}")
         print("Valid:", validate_maze(grid, start, goal))
         print_maze(grid, start, goal)
+
 
