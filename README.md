@@ -32,8 +32,57 @@ so BFS returns the shortest path.
 
 ## Team and module split
 
-_To be filled in._
+| Member | Part | File |
+| --- | --- | --- |
+| احترام | BFS search | `GDF Maze Explorer/BFS/bfs.py` |
+| الاء | Maze generation | `GDF Maze Explorer/maze.py` |
+| محمود | Pygame interface | `GDF Maze Explorer/interface.py` |
+| مريم | Animation and evaluation | `GDF Maze Explorer/visualization.py` |
+| شهد | Integration, entry point and documentation | `GDF Maze Explorer/main.py` |
 
 ## How to run
 
-_To be filled in once there is code._
+You need Python 3.8 or newer.
+
+1. Install the only dependency:
+
+   ```
+   pip install -r requirements.txt
+   ```
+
+2. Start the app from the folder that holds the code:
+
+   ```
+   cd "GDF Maze Explorer"
+   python main.py
+   ```
+
+3. Use the buttons:
+
+   - **Generate** builds a new random maze and moves the start and goal to it.
+   - **Solve** runs BFS and animates the search: visited cells are filled in the
+     order BFS expands them, the frontier stays a different colour, and the
+     shortest path is drawn in yellow at the end.
+   - **Start** / **Goal** let you move the two markers.
+   - **Clear** clears the search result, **Reset** returns to an empty grid.
+   - Left click draws a wall, right click erases one.
+
+4. Run the evaluation cases without opening a window (execution time, nodes
+   expanded, whether a path exists and its length):
+
+   ```
+   python main.py --eval
+   ```
+
+   or, from the same folder, `python visualization.py`.
+
+5. Run the BFS tests:
+
+   ```
+   cd BFS
+   python test_bfs.py
+   ```
+
+Options for `main.py`: `--no-animation` shows the answer without animating the
+search, `--speed 2` animates twice as fast, and `--seed 3` makes **Generate**
+repeatable.
