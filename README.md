@@ -13,7 +13,6 @@ so BFS returns the shortest path.
 - Python
 - A queue-based BFS
 - Pygame for the visualisation
-- NumPy
 
 ## Problem formulation
 
@@ -83,6 +82,10 @@ You need Python 3.8 or newer.
    python test_bfs.py
    ```
 
+   The script prints each case and exits non-zero if one of them fails, so it
+   works as a regression test as well as a demo.
+
 Options for `main.py`: `--no-animation` shows the answer without animating the
 search, `--speed 2` animates twice as fast, and `--seed 3` makes **Generate**
 repeatable.
+
