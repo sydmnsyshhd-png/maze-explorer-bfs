@@ -2,15 +2,18 @@
 """Maze Explorer - the pygame window.
 
 The window is a small tool, not a poster: one flat page, one framed board, a
-toolbar that says which action is primary, and a status strip under the board
-that reports the search in plain numbers.
+toolbar that says which action is primary, a board bar that says whose maze is
+on screen, and a status strip under the board that reports the search in plain
+numbers.
 
 Nothing here decides anything about the maze or the search. The generator is
 called through ``on_generate`` and the search through ``on_solve``, exactly as
 before; this module only paints and handles input.
 
-The board is read-only. The maze that Generate builds is the one the search
-runs on, and no click or drag changes a wall, the start or the goal.
+Two modes, one control. A generated maze is what the app opens on, and it is
+view-only: no click or drag changes a wall, the start or the goal. The board bar
+switches to a board of your own, and only there do the drawing tools appear
+(Wall, Start, Goal); Generate goes back to a generated maze.
 
 Colour rule: every state colour (wall, visited, frontier, start, goal) is
 fixed. The accent, which the route and the explorer wear, is the only colour
@@ -29,9 +32,10 @@ CELL = 24                    # cell size in pixels
 
 MARGIN = 24                  # the one left edge everything shares
 HEADER_H = 64                # title band
-TOOLBAR_H = 48               # button row
-GAP = 16                     # air between the toolbar and the board
-BAR = HEADER_H + TOOLBAR_H + GAP        # first grid row on screen
+TOOLBAR_H = 48               # action row: Solve, Generate, Reset
+TOOLS_H = 44                 # board bar: the mode switch and the drawing tools
+GAP = 16                     # air between the board bar and the board
+BAR = HEADER_H + TOOLBAR_H + TOOLS_H + GAP        # first grid row on screen
 
 BOARD_W, BOARD_H = COLS * CELL, ROWS * CELL
 STRIP_H = 50                 # status strip under the board
@@ -42,6 +46,7 @@ HEIGHT = BAR + BOARD_H + STRIP_H + BOTTOM_PAD
 
 BTN_H = 34
 BTN_RADIUS = 8
+SEG_W = 62                   # one segment of the Wall / Start / Goal control
 STAT_RADIUS = 4.0
 
 # ===== Palette =====
@@ -64,6 +69,8 @@ GOAL = (196, 66, 92)
 BTN_FILL = (255, 255, 255)
 BTN_BORDER = (205, 212, 226)
 BTN_HOVER = (246, 248, 253)
+TRACK = (238, 241, 247)      # the track behind a segmented control
+HOVER_CELL = (240, 244, 252)  # the cell under the mouse, drawing mode only
 TEXT_LIGHT = (255, 255, 255)
 
 # The accent only dresses the route and the explorer. Generate advances it.
@@ -135,20 +142,67 @@ class Interface:
         self.clear_path()
         self.accent_index = ACCENT_START
         self.accent = ACCENTS[self.accent_index]
+        self.mode = "generated"          # generated / draw
+        self.tool = "wall"               # wall / start / goal, drawing mode only
+        self.paint = 1                   # 1 draws a wall, 0 erases
+        self.hover_cell = None           # grid cell under the mouse
+        self.boards = {"generated": None, "draw": None}
         self.buttons = self.make_buttons()
         self.background = self.make_background()
         self._glows = {}
         self._walls = None
         self._wall_key = None
         # The window always opens on a real maze: a blank board would be a
-        # dead end now that the board cannot be drawn on.
+        # dead end for anyone who never finds the drawing mode.
         self.start_new_maze()
 
     # ===== state =====
     def reset(self):
-        """Drop the result and leave the maze on the board as it was generated."""
+        """Drop the result and leave the board exactly as it is."""
         self.clear_path()
         self.message = "Ready \u00b7 press Solve"
+
+    def store_board(self):
+        """Remember the board of the mode being left, so coming back finds it."""
+        self.boards[self.mode] = {
+            "grid": self.grid, "start": self.start, "goal": self.goal}
+
+    def blank_board(self):
+        """An empty board of your own, framed by a solid border so the search
+        cannot walk round the outside of whatever gets drawn on it."""
+        grid = [[0] * COLS for _ in range(ROWS)]
+        self.close_border(grid)
+        return {"grid": grid, "start": (1, 1), "goal": (ROWS - 2, COLS - 2)}
+
+    def switch_mode(self, mode):
+        """Move between the generated maze and the board you draw yourself."""
+        if mode == self.mode:
+            return
+        self.store_board()
+        self.mode = mode
+        if mode == "generated" and self.boards.get("generated") is None:
+            self.start_new_maze()
+            return
+        board = self.boards.get(mode)
+        if board is None:
+            board = self.blank_board()
+        self.boards[mode] = board
+        self.grid = board["grid"]
+        self.start, self.goal = board["start"], board["goal"]
+        self.clear_path()
+        if mode == "draw":
+            self.message = "Drawing mode \u00b7 pick a tool and click the board"
+        else:
+            self.message = "Generated maze \u00b7 press Solve"
+
+    def clear_board(self):
+        """Empty the board you draw on and put the markers back in the corners."""
+        board = self.blank_board()
+        self.grid = board["grid"]
+        self.start, self.goal = board["start"], board["goal"]
+        self.tool = "wall"
+        self.clear_path()
+        self.message = "Empty board \u00b7 draw walls, then press Solve"
 
     def set_accent(self, index):
         self.accent_index = index % len(ACCENTS)
@@ -176,9 +230,12 @@ class Interface:
         }
 
     def start_new_maze(self, advance_accent=False):
-        """Put a real maze on the board. The app opens on one of these."""
+        """Put a real generated maze on the board and switch to it."""
         if advance_accent:
             self.set_accent(self.accent_index + 1)
+        if self.mode != "generated":
+            self.store_board()
+        self.mode = "generated"
         self.clear_path()
         if self.on_generate:
             self.grid = self.on_generate(ROWS, COLS)
@@ -188,6 +245,8 @@ class Interface:
             self.close_border(self.grid)
         for r, c in (self.start, self.goal):
             self.grid[r][c] = 0
+        self.boards["generated"] = {"grid": self.grid, "start": self.start,
+                                    "goal": self.goal}
         self.message = "New maze \u00b7 press Solve"
 
     def close_border(self, grid):
@@ -267,10 +326,31 @@ class Interface:
         buttons["Reset"] = pygame.Rect(WIDTH - MARGIN - reset, y, reset, BTN_H)
         return buttons
 
+    def board_bar(self):
+        """Rects in the board bar: the mode switch, and the drawing tools that
+        exist only while the board is yours to draw on."""
+        y = HEADER_H + TOOLBAR_H + 5
+        rects = {}
+        x = MARGIN + 12 + self.label_font.size("Board")[0] + 10
+        for name in ("Generated maze", "Draw your own"):
+            width = self.button_font.size(name)[0] + 28
+            rects[name] = pygame.Rect(x, y, width, BTN_H)
+            x += width
+        if self.mode == "draw":
+            x += 18
+            for name in ("Wall", "Start", "Goal"):
+                rects[name] = pygame.Rect(x, y, SEG_W, BTN_H)
+                x += SEG_W
+            width = self.button_font.size("Clear board")[0] + 24
+            rects["Clear board"] = pygame.Rect(
+                WIDTH - MARGIN - 12 - width, y, width, BTN_H)
+        return rects
+
     def button_at(self, pos):
-        for name, rect in self.buttons.items():
-            if rect.collidepoint(pos):
-                return name
+        for rects in (self.buttons, self.board_bar()):
+            for name, rect in rects.items():
+                if rect.collidepoint(pos):
+                    return name
         return None
 
     def draw_buttons(self):
@@ -301,6 +381,50 @@ class Interface:
             pygame.draw.rect(self.screen, BTN_HOVER, rect, border_radius=BTN_RADIUS)
         label = self.button_font.render(name, True, INK_SOFT)
         self.screen.blit(label, label.get_rect(center=rect.center))
+
+    # ===== board bar =====
+    def draw_board_bar(self):
+        """One bar that names the board on screen and, in drawing mode only,
+        holds the tools that belong to it."""
+        bar = pygame.Rect(MARGIN, HEADER_H + TOOLBAR_H, WIDTH - 2 * MARGIN, TOOLS_H)
+        pygame.draw.rect(self.screen, PANEL, bar, border_radius=BTN_RADIUS)
+        pygame.draw.rect(self.screen, BORDER, bar, 1, border_radius=BTN_RADIUS)
+        label = self.label_font.render("Board", True, MUTED)
+        self.screen.blit(label, label.get_rect(midleft=(MARGIN + 12, bar.centery)))
+
+        rects = self.board_bar()
+        active = "Draw your own" if self.mode == "draw" else "Generated maze"
+        first, last = rects["Generated maze"], rects["Draw your own"]
+        track = pygame.Rect(first.x, first.y, last.right - first.x, BTN_H)
+        pygame.draw.rect(self.screen, TRACK, track, border_radius=BTN_RADIUS)
+        for name in ("Generated maze", "Draw your own"):
+            self.draw_segment(rects[name], name, name == active)
+
+        if self.mode == "draw":
+            first = rects["Wall"]
+            track = pygame.Rect(first.x, first.y, SEG_W * 3, BTN_H)
+            pygame.draw.rect(self.screen, TRACK, track, border_radius=BTN_RADIUS)
+            for name in ("Wall", "Start", "Goal"):
+                self.draw_segment(rects[name], name, self.tool == name.lower())
+            self.draw_text_button("Clear board", rects["Clear board"])
+        else:
+            note = self.label_font.render(
+                "View only \u00b7 clicks on this board change nothing", True, MUTED)
+            self.screen.blit(note, note.get_rect(
+                midright=(WIDTH - MARGIN - 12, bar.centery)))
+
+    def draw_segment(self, rect, name, active):
+        """One segment of a segmented control: white when it is the current one."""
+        body = rect.inflate(-4, -4)
+        if active:
+            pygame.draw.rect(self.screen, BTN_FILL, body, border_radius=BTN_RADIUS - 3)
+            pygame.draw.rect(self.screen, BTN_BORDER, body, 1,
+                             border_radius=BTN_RADIUS - 3)
+        elif self.hover == name:
+            pygame.draw.rect(self.screen, (250, 251, 254), body,
+                             border_radius=BTN_RADIUS - 3)
+        label = self.button_font.render(name, True, INK if active else INK_SOFT)
+        self.screen.blit(label, label.get_rect(center=body.center))
 
     # ===== status strip =====
     def draw_strip(self):
@@ -371,6 +495,12 @@ class Interface:
         for row in range(1, ROWS):
             y = BAR + row * CELL
             pygame.draw.line(self.screen, GRID_LINE, (MARGIN, y), (MARGIN + BOARD_W, y))
+
+        # The cell under the mouse is marked only where a click does something.
+        if self.mode == "draw" and self.hover_cell is not None:
+            hover = cell_rect(*self.hover_cell)
+            pygame.draw.rect(self.screen, HOVER_CELL, hover)
+            pygame.draw.rect(self.screen, (168, 180, 204), hover, 1)
 
         # Visited cells: one crisp square per cell, so the search reads as cells.
         # Cells the route runs through are left plain, so the line stays clean.
@@ -445,6 +575,7 @@ class Interface:
         self.draw_background()
         self.draw_header()
         self.draw_buttons()
+        self.draw_board_bar()
         self.draw_grid()
         self.draw_strip()
         pygame.display.flip()
@@ -456,9 +587,17 @@ class Interface:
         """Everything around the board, for visualization.py's frames."""
         self.draw_header()
         self.draw_buttons()
+        self.draw_board_bar()
         self.draw_strip()
 
     # ===== input =====
+    def get_cell(self, pos):
+        x, y = pos
+        r, c = (y - BAR) // CELL, (x - MARGIN) // CELL
+        if y >= BAR and 0 <= r < ROWS and 0 <= c < COLS:
+            return (r, c)
+        return None
+
     def click_button(self, name):
         if name == "Generate":
             self.start_new_maze(advance_accent=True)
@@ -470,6 +609,36 @@ class Interface:
                 self.on_solve(self)
         elif name == "Reset":
             self.reset()
+        elif name == "Generated maze":
+            self.switch_mode("generated")
+        elif name == "Draw your own":
+            self.switch_mode("draw")
+        elif name in ("Wall", "Start", "Goal"):
+            self.tool = name.lower()
+        elif name == "Clear board":
+            self.clear_board()
+
+    def edit_cell(self, cell):
+        """Change one cell of the board you own. Drawing mode only."""
+        if cell is None:
+            return
+        r, c = cell
+        # The outer ring is the frame of the board and the two markers are
+        # fixed points: none of them can be painted over.
+        if r in (0, ROWS - 1) or c in (0, COLS - 1) or cell in (self.start, self.goal):
+            return
+        if self.tool == "wall":
+            self.clear_path()
+            self.grid[r][c] = self.paint
+        else:
+            other = self.goal if self.tool == "start" else self.start
+            if cell == other:
+                return
+            self.clear_path()
+            setattr(self, self.tool, cell)
+            self.grid[r][c] = 0
+            self.tool = "wall"      # one click places the marker, then back to walls
+        self.message = "Drawing mode \u00b7 pick a tool and click the board"
 
     def set_hand_cursor(self, on):
         if on == self.hand_cursor:
@@ -486,17 +655,28 @@ class Interface:
             pygame.quit()
             sys.exit()
         if event.type == pygame.MOUSEBUTTONDOWN and event.button in (1, 3):
-            # Only the toolbar takes clicks. A press on the board is ignored,
-            # so the generated maze cannot be changed from the window.
             name = self.button_at(event.pos)
             if name:
                 self.pressed = name
                 self.click_button(name)
+                return
+            # A press on the board only counts on the board you drew yourself;
+            # the generated maze stays read-only.
+            if self.mode == "draw":
+                self.paint = 1 if event.button == 1 else 0
+                self.edit_cell(self.get_cell(event.pos))
         elif event.type == pygame.MOUSEBUTTONUP:
             self.pressed = None
         elif event.type == pygame.MOUSEMOTION:
             self.hover = self.button_at(event.pos)
             self.set_hand_cursor(self.hover is not None)
+            if self.mode == "draw":
+                self.hover_cell = None if self.hover else self.get_cell(event.pos)
+                if self.tool == "wall" and (event.buttons[0] or event.buttons[2]):
+                    self.paint = 1 if event.buttons[0] else 0
+                    self.edit_cell(self.get_cell(event.pos))
+            else:
+                self.hover_cell = None
 
     # ===== loop =====
     def run(self):
