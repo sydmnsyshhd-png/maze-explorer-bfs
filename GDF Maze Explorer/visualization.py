@@ -33,8 +33,9 @@ for _path in (HERE, BFS_DIR):
 from bfs import bfs as bfs_search, get_neighbors  # noqa: E402
 from maze import generate_random_maze  # noqa: E402
 
-# Frontier colour. The other colours come from interface.py.
-FRONTIER_COLOR = (255, 166, 77)
+# Frontier colour. The palette itself lives in interface.py; this is only a
+# fallback for an older interface.py that does not define it.
+FRONTIER_COLOR = (224, 146, 60)
 
 DEFAULT_FRAME_RATE = 60
 DEFAULT_TARGET_FRAMES = 200      # the whole search takes about this many frames
@@ -89,19 +90,20 @@ class Visualizer:
         return True
 
     def _paint(self, expanded, frontier, path):
-        """Draw one frame: the interface's own grid plus the frontier overlay."""
+        """Draw one frame: the interface's own window plus the frontier overlay."""
         import pygame
         ui = self.ui
         iface = self.iface
         iface.visited = set(expanded)
         iface.path = path
-        iface.screen.fill(ui.WHITE)
-        iface.draw_buttons()
+        iface.screen.fill(getattr(ui, "PAGE", ui.WHITE))
+        iface.draw_chrome()
         iface.draw_grid()
         for row, col in frontier:
-            rect = (col * ui.CELL, row * ui.CELL + ui.BAR, ui.CELL, ui.CELL)
-            pygame.draw.rect(iface.screen, FRONTIER_COLOR, rect)
-            pygame.draw.rect(iface.screen, ui.GRAY, rect, 1)
+            # Same rectangle the grid draws, inset the same way, so the
+            # frontier sits exactly on top of its cell.
+            rect = ui.cell_rect(row, col).inflate(-2, -2)
+            pygame.draw.rect(iface.screen, getattr(ui, "FRONTIER", FRONTIER_COLOR), rect)
         pygame.display.flip()
 
     # ----------------------------------------------------------------- public
@@ -308,3 +310,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
