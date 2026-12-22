@@ -95,6 +95,9 @@ def build_interface(animate=True, seed=None, visualizer_options=None):
     iface.on_generate = make_generate_callback(iface, seed=seed)
     iface.on_solve = make_solve_callback(animate=animate,
                                          visualizer_options=visualizer_options)
+    # The window opens on a maze that can be solved straight away, never on a
+    # blank board. Reset still gives you an empty grid to draw on.
+    iface.start_new_maze()
     return iface
 
 
