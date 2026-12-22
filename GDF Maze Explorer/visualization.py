@@ -1,3 +1,4 @@
+
 """Animation and evaluation layer for the Maze Explorer project.
 
 The search lives in ``BFS/bfs.py`` and the window lives in ``interface.py``.
@@ -323,4 +324,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
