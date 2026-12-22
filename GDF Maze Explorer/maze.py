@@ -1,4 +1,5 @@
 
+
 import random
 
 
@@ -99,7 +100,10 @@ def generate_random_maze(rows=15, cols=15, rng=None):
 
     return grid, start, goal
 
+
 def validate_maze(grid, start, goal):
+    """Check a maze is well formed: rectangular, only 0/1, markers inside and open."""
+
     if not grid or not grid[0]:
         return False
 
@@ -144,6 +148,8 @@ def validate_maze(grid, start, goal):
 
 
 def print_maze(grid, start, goal):
+    """Print the grid as text: S for the start, G for the goal, # wall, . open."""
+
     for row in range(len(grid)):
         for col in range(len(grid[0])):
             position = (row, col)
@@ -189,6 +195,3 @@ if __name__ == "__main__":
         print(f"\nMaze size: {rows} x {cols}")
         print("Valid:", validate_maze(grid, start, goal))
         print_maze(grid, start, goal)
-
-
-
