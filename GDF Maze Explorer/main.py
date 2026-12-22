@@ -68,9 +68,8 @@ def make_solve_callback(animate=True, visualizer_options=None):
 
     def on_solve(iface):
         grid, start, goal = iface.grid, iface.start, iface.goal
-        # A wall drawn on top of the markers would trap the search; the
-        # interface already clears them after Generate, this keeps the same
-        # guarantee when the grid was edited by hand.
+        # The generator leaves the marker cells open; keeping them open here
+        # means the search can never be trapped by the grid it is given.
         grid[start[0]][start[1]] = 0
         grid[goal[0]][goal[1]] = 0
 
@@ -97,7 +96,7 @@ def build_interface(animate=True, seed=None, visualizer_options=None):
     iface.on_solve = make_solve_callback(animate=animate,
                                          visualizer_options=visualizer_options)
     # The window opens on a maze that can be solved straight away, never on a
-    # blank board. Reset still gives you an empty grid to draw on.
+    # blank board.
     iface.start_new_maze()
     return iface
 
