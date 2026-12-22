@@ -57,10 +57,11 @@ You need Python 3.8 or newer.
      path is drawn at the end as one continuous line in the accent colour,
      which changes on every Generate.
    - **Generate** builds a new random maze and moves the start and goal to it.
-   - **Wall** / **Start** / **Goal** picks what a click on the board does.
-     Wall is the default; after you place a marker the tool goes back to Wall.
-   - **Clear** removes the result, **Reset** gives you a blank board to draw on.
-   - Left click draws a wall, right click erases one.
+   - **Reset** clears the result and leaves the maze as it was generated, ready
+     for another Solve.
+
+   The board is view-only: the maze comes from the generator, and a click or a
+   drag on it changes nothing.
 
    The strip under the board reports the search in plain numbers: the steps in
    the shortest path, the cells BFS visited, and how long it took.
@@ -94,5 +95,4 @@ You need Python 3.8 or newer.
 Options for `main.py`: `--no-animation` shows the answer without animating the
 search, `--speed 2` animates twice as fast, and `--seed 3` makes **Generate**
 repeatable.
-
 
