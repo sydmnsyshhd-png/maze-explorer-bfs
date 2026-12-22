@@ -1,5 +1,9 @@
+
 from collections import deque
+
+
 def get_neighbors(position, grid):
+    """Return the open cells one step up, down, left or right of position."""
 
     row, col = position
 
@@ -28,7 +32,16 @@ def get_neighbors(position, grid):
 
     return neighbors
 
+
 def bfs(grid, start, goal):
+    """Search the grid breadth first and return everything the caller needs.
+
+    The result is a dictionary with four keys: ``found`` (whether the goal is
+    reachable), ``path`` (the shortest route as a list of cells, empty when
+    there is none), ``visited_order`` (the cells in the order the search
+    dequeued them) and ``nodes_expanded`` (how many cells were expanded; the
+    goal is dequeued but never expanded, so it is not counted).
+    """
 
     # 1. Initialize the queue
     queue = deque([start])
