@@ -1,13 +1,14 @@
+
 """Maze Explorer - program entry point.
 
-The project is written in three parts and this file is what joins them:
+The project is written in four modules and this file is what joins them:
 
 * ``maze.py``        builds the maze            -> the Generate button
 * ``BFS/bfs.py``     searches it                -> the Solve button
 * ``interface.py``   the pygame window          -> the app itself
 * ``visualization.py`` animates the search      -> used by Solve
 
-The three parts keep their own signatures, so the small adapters below
+Each module keeps its own signature, so the small adapters below
 translate between them instead of editing anyone else's file:
 
 * ``interface.on_generate(rows, cols)`` expects a grid back, while
