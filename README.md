@@ -1,6 +1,9 @@
+
 # Maze Explorer - Breadth-First Search (BFS)
 
 AI course team project.
+
+![The Maze Explorer window on a generated 21 x 31 maze](docs/maze-explorer.png)
 
 ## What it does
 
@@ -71,17 +74,25 @@ You need Python 3.8 or newer.
 
    or, from the same folder, `python visualization.py`.
 
-5. Run the BFS tests:
+5. Run the tests, from the folder that holds the code:
 
    ```
    cd BFS
    python test_bfs.py
+   python test_maze.py
    ```
 
-   The script prints each case and exits non-zero if one of them fails, so it
-   works as a regression test as well as a demo.
+   `test_bfs.py` checks the search on three fixed mazes: a solvable one, one
+   whose exit is walled in, and one where the start is the exit. `test_maze.py`
+   checks the generator and the validator: sixty generated mazes over six grid
+   sizes are all valid, closed and solvable, the shortest path is compared
+   against a second independent search, and the validator is fed malformed
+   mazes to make sure it rejects them. Both scripts print every case and exit
+   non-zero if one of them fails, so they work as regression tests as well as
+   demos.
 
 Options for `main.py`: `--no-animation` shows the answer without animating the
 search, `--speed 2` animates twice as fast, and `--seed 3` makes **Generate**
 repeatable.
+
 
