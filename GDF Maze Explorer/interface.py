@@ -1,3 +1,4 @@
+
 """Maze Explorer - the pygame window.
 
 The window is a small tool, not a poster: one flat page, one framed board, a
@@ -167,7 +168,10 @@ class Interface:
         seconds = result.get("elapsed", elapsed) or 0.0
         self.stats = {
             "steps": max(0, len(path) - 1) if result.get("found") else None,
-            "visited": result.get("nodes_expanded"),
+            # Count the cells the search visited, the same cells the board
+            # paints, so the strip and the picture always agree. The goal is
+            # never expanded, so nodes_expanded is one lower than this.
+            "visited": len(result.get("visited_order") or []),
             "time_ms": seconds * 1000.0,
         }
 
@@ -349,7 +353,8 @@ class Interface:
                                            INK if self.stats.get(key) is not None else MUTED))
                     for label, key in groups]
         sep = 26
-        total = sum(l.get_width() + 6 + v.get_width() for l, v in rendered)
+        total = sum(label.get_width() + 6 + value.get_width()
+                    for label, value in rendered)
         total += sep * (len(rendered) - 1)
         x = WIDTH - MARGIN - total
         baseline = top + 14
@@ -498,8 +503,6 @@ class Interface:
             self.clear_path()
             if not self.on_solve:
                 self.message = "The search is not connected"
-            elif not any(1 in row for row in self.grid):
-                self.message = "Draw some walls first, or press Generate"
             else:
                 self.on_solve(self)
         elif name in ("Wall", "Start", "Goal"):
