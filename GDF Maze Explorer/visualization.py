@@ -96,14 +96,23 @@ class Visualizer:
         iface = self.iface
         iface.visited = set(expanded)
         iface.path = path
-        iface.screen.fill(getattr(ui, "PAGE", ui.WHITE))
+        draw_background = getattr(iface, "draw_background", None)
+        if draw_background:
+            draw_background()
+        else:
+            iface.screen.fill(getattr(ui, "PAGE", ui.WHITE))
         iface.draw_chrome()
         iface.draw_grid()
-        for row, col in frontier:
-            # Same rectangle the grid draws, inset the same way, so the
-            # frontier sits exactly on top of its cell.
-            rect = ui.cell_rect(row, col).inflate(-2, -2)
-            pygame.draw.rect(iface.screen, getattr(ui, "FRONTIER", FRONTIER_COLOR), rect)
+        draw_frontier = getattr(iface, "draw_frontier", None)
+        if draw_frontier:
+            # The interface draws the frontier itself, on top of the grid.
+            draw_frontier(iface.screen, frontier)
+        else:
+            for row, col in frontier:
+                # Same rectangle the grid draws, inset the same way, so the
+                # frontier sits exactly on top of its cell.
+                rect = ui.cell_rect(row, col).inflate(-2, -2)
+                pygame.draw.rect(iface.screen, getattr(ui, "FRONTIER", FRONTIER_COLOR), rect)
         pygame.display.flip()
 
     # ----------------------------------------------------------------- public
