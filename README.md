@@ -46,16 +46,21 @@ You need Python 3.8 or newer.
    python main.py
    ```
 
-3. Use the buttons:
+3. Use the toolbar. The window opens on a generated maze, so **Solve** works
+   straight away.
 
+   - **Solve** runs BFS and animates the search: cells fill in the order BFS
+     expands them, the frontier stays a different colour, and the shortest
+     path is drawn at the end as one continuous line in the accent colour,
+     which changes on every Generate.
    - **Generate** builds a new random maze and moves the start and goal to it.
-   - **Solve** runs BFS and animates the search: visited cells fill in the
-     order BFS expands them, the frontier stays a different colour, and the
-     shortest path is drawn at the end as one continuous line in the accent
-     colour, which changes on every Generate.
-   - **Start** / **Goal** let you move the two markers.
-   - **Clear** clears the search result, **Reset** returns to an empty grid.
+   - **Wall** / **Start** / **Goal** picks what a click on the board does.
+     Wall is the default; after you place a marker the tool goes back to Wall.
+   - **Clear** removes the result, **Reset** gives you a blank board to draw on.
    - Left click draws a wall, right click erases one.
+
+   The strip under the board reports the search in plain numbers: the steps in
+   the shortest path, the cells BFS visited, and how long it took.
 
 4. Run the evaluation cases without opening a window (execution time, nodes
    expanded, whether a path exists and its length):
