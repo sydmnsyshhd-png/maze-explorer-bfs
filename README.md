@@ -11,6 +11,9 @@ Solves a 2-D grid maze level by level to find the shortest unweighted path, and
 visualises both the visited cells and the final route. Every edge costs the same,
 so BFS returns the shortest path.
 
+The window opens on a generated maze and can switch to a board you draw
+yourself; the generated maze is view-only, the drawn one takes your walls.
+
 ## Tools
 
 - Python
@@ -56,12 +59,20 @@ You need Python 3.8 or newer.
      expands them, the frontier stays a different colour, and the shortest
      path is drawn at the end as one continuous line in the accent colour,
      which changes on every Generate.
-   - **Generate** builds a new random maze and moves the start and goal to it.
-   - **Reset** clears the result and leaves the maze as it was generated, ready
-     for another Solve.
+   - **Generate** builds a new random maze and switches back to it.
+   - **Reset** clears the result and leaves the board as it is, ready for
+     another Solve.
+   - **Board: Generated maze / Draw your own** switches between the maze the
+     generator made and a board you build yourself.
 
-   The board is view-only: the maze comes from the generator, and a click or a
-   drag on it changes nothing.
+   The generated maze is view-only: a click or a drag on it changes nothing.
+
+   On your own board the drawing tools appear in the same bar. **Wall** is the
+   default: left click draws a wall, right click erases one, and dragging draws
+   a run of them. **Start** and **Goal** place a marker, then the tool goes back
+   to Wall. **Clear board** empties the board, and its outer frame stays closed
+   so the search cannot walk round the outside. Solve works the same way on
+   both boards.
 
    The strip under the board reports the search in plain numbers: the steps in
    the shortest path, the cells BFS visited, and how long it took.
