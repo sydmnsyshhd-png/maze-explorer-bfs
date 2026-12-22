@@ -44,13 +44,14 @@ DEFAULT_HOLD_MS = 800            # how long the finished picture stays before re
 
 
 def summary_text(result, elapsed=None):
-    """One line describing a finished search, shown in the window's bar."""
-    expanded = result.get("nodes_expanded", 0)
-    seconds = result.get("elapsed", elapsed) or 0.0
+    """One short line describing a finished search.
+
+    The numbers live in the strip under the board (steps, cells visited, time),
+    so this line only says what happened.
+    """
     if result.get("found"):
-        return "Path: %d cells | expanded %d | %.1f ms" % (
-            len(result.get("path") or []), expanded, seconds * 1000.0)
-    return "No path | expanded %d | %.1f ms" % (expanded, seconds * 1000.0)
+        return "Solved \u00b7 the route is the shortest one"
+    return "No path \u00b7 the goal is walled off"
 
 
 class Visualizer:
@@ -131,7 +132,8 @@ class Visualizer:
         frontier = set()
         counter = 0
 
-        iface.message = "Searching..."
+        iface.message = "Searching"
+        iface.stats = {"steps": None, "visited": 0, "time_ms": None}
         self._paint(expanded, frontier, [])
         if not self._pump_events():
             return result
@@ -150,13 +152,14 @@ class Visualizer:
                 counter = steps_per_frame
             if counter >= steps_per_frame:
                 counter = 0
-                iface.message = "Expanding... %d cells" % len(expanded)
+                iface.stats["visited"] = len(expanded)
                 self._paint(expanded, frontier, [])
                 if self.frame_rate:
                     iface.clock.tick(self.frame_rate)
                 if not self._pump_events():
                     return result
 
+        iface.set_stats(result, elapsed)
         iface.message = summary_text(result, elapsed)
         self._paint(expanded, frontier, [])
         if not self._pump_events():
@@ -188,6 +191,7 @@ def show_result(interface, result, elapsed=None):
     """Show a finished search without animating it (``--no-animation``)."""
     interface.visited = set(result.get("visited_order") or [])
     interface.path = list(result.get("path") or [])
+    interface.set_stats(result, elapsed)
     interface.message = summary_text(result, elapsed)
     return result
 
