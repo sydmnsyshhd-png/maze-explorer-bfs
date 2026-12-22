@@ -3,7 +3,7 @@
 
 AI course team project.
 
-![The Maze Explorer window on a generated 21 x 31 maze](docs/maze-explorer.png)
+![The Maze Explorer window on a generated 21 x 31 maze](maze-explorer.png)
 
 ## What it does
 
