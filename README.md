@@ -49,9 +49,10 @@ You need Python 3.8 or newer.
 3. Use the buttons:
 
    - **Generate** builds a new random maze and moves the start and goal to it.
-   - **Solve** runs BFS and animates the search: visited cells are filled in the
+   - **Solve** runs BFS and animates the search: visited cells fill in the
      order BFS expands them, the frontier stays a different colour, and the
-     shortest path is drawn in yellow at the end.
+     shortest path is drawn at the end as one continuous line in the accent
+     colour, which changes on every Generate.
    - **Start** / **Goal** let you move the two markers.
    - **Clear** clears the search result, **Reset** returns to an empty grid.
    - Left click draws a wall, right click erases one.
