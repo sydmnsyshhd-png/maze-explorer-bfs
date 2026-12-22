@@ -94,14 +94,20 @@ class Interface:
             else:   # مؤقتًا لحد ما maze.py يخلص
                 self.grid = [[int(random.random() < 0.25) for _ in range(COLS)]
                              for _ in range(ROWS)]
+                self.close_border(self.grid)
             for r, c in (self.start, self.goal):
                 self.grid[r][c] = 0
         elif name == "Solve":
             self.clear_path()
-            if self.on_solve:
-                self.on_solve(self)
-            else:
+            if not self.on_solve:
                 self.message = "BFS is not connected yet"
+            elif not any(1 in row for row in self.grid):
+                # An empty grid has no maze in it: BFS would answer with a path
+                # down the first column and along the last row, which looks like
+                # an open border. Ask for a maze instead of drawing that.
+                self.message = "Generate a maze first"
+            else:
+                self.on_solve(self)
         elif name in ("Start", "Goal"):
             self.mode = name.lower()
         elif name == "Clear":
@@ -109,6 +115,15 @@ class Interface:
         elif name == "Reset":
             self.reset()
             self.mode = "wall"
+
+    def close_border(self, grid):
+        """Make the outer ring solid wall so a search cannot walk round the rim."""
+        rows, cols = len(grid), len(grid[0])
+        for r in range(rows):
+            for c in range(cols):
+                if r in (0, rows - 1) or c in (0, cols - 1):
+                    grid[r][c] = 1
+        return grid
 
     def edit_cell(self, cell):
         if cell is None or cell in (self.start, self.goal):
@@ -149,3 +164,4 @@ class Interface:
 
 if __name__ == "__main__":
     Interface().run()
+

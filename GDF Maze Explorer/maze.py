@@ -3,16 +3,22 @@ import random
 
 
 def get_default_maze():
+    """The small fixed maze this module demonstrates itself with.
+
+    The outer ring is solid wall and the start and goal sit one cell inside it,
+    so the shortest path has to go through the maze instead of round its rim.
+    """
+
     grid = [
-        [0, 0, 1, 0, 0],
+        [1, 1, 1, 1, 1],
+        [1, 0, 0, 0, 1],
         [1, 0, 1, 0, 1],
-        [0, 0, 0, 0, 0],
-        [0, 1, 1, 1, 0],
-        [0, 0, 0, 0, 0]
+        [1, 0, 0, 0, 1],
+        [1, 1, 1, 1, 1]
     ]
 
-    start = (0, 0)
-    goal = (4, 4)
+    start = (1, 1)
+    goal = (3, 3)
 
     return grid, start, goal
 
@@ -26,8 +32,11 @@ def generate_random_maze(rows=15, cols=15, rng=None):
     away and opens the square in between, which is the doorway, so the whole
     lattice ends up connected and every cell is reachable from every other.
 
-    The start is the first cell of the lattice and the goal is the last one,
-    so both are always open and there is always a path between them.
+    The outer ring of the grid is never carved, so the maze is closed: the
+    first and last row and the first and last column stay solid wall, and the
+    search can only travel through the inside instead of around the rim. The
+    start is the first cell of the lattice and the goal is the last one, both
+    one step in from the wall, so there is always a path between them.
 
     Returns (grid, start, goal), like the rest of the project expects.
     """
@@ -35,15 +44,18 @@ def generate_random_maze(rows=15, cols=15, rng=None):
     if rows < 1 or cols < 1:
         raise ValueError("Rows and columns must be positive")
 
+    # Two rows (or columns) of wall leave no room for a cell in between, so a
+    # closed maze needs at least three of each.
+    if rows < 3 or cols < 3:
+        raise ValueError(
+            "A closed maze needs at least 3 rows and 3 columns")
+
     rng = rng or random
 
-    cell_rows = list(range(1, rows, 2))
-    cell_cols = list(range(1, cols, 2))
-
-    # A grid thinner than three cells has no room for walls around a cell.
-    if not cell_rows or not cell_cols:
-        grid = [[0] * cols for _ in range(rows)]
-        return grid, (0, 0), (rows - 1, cols - 1)
+    # Cells sit on odd coordinates strictly inside the outer ring, so row 0,
+    # row rows-1, column 0 and column cols-1 are always left as wall.
+    cell_rows = list(range(1, rows - 1, 2))
+    cell_cols = list(range(1, cols - 1, 2))
 
     grid = [[1] * cols for _ in range(rows)]
 
@@ -64,8 +76,8 @@ def generate_random_maze(rows=15, cols=15, rng=None):
 
             neighbour = (row + dr, col + dc)
 
-            if (0 < neighbour[0] < rows
-                    and 0 < neighbour[1] < cols
+            if (0 < neighbour[0] < rows - 1
+                    and 0 < neighbour[1] < cols - 1
                     and neighbour not in visited):
                 options.append((neighbour, dr, dc))
 
@@ -170,12 +182,13 @@ if __name__ == "__main__":
 
     print("\nTEST DIFFERENT SIZES")
 
-    for rows, cols in [(5, 5), (10, 10), (20, 15)]:
+    for rows, cols in [(5, 5), (10, 10), (20, 15), (21, 31)]:
 
         grid, start, goal = generate_random_maze(rows, cols)
 
         print(f"\nMaze size: {rows} x {cols}")
         print("Valid:", validate_maze(grid, start, goal))
         print_maze(grid, start, goal)
+
 
 
